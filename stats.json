@@ -1,0 +1,33 @@
+{
+  "format": "cupitor-user-stats-v1",
+  "updatedAt": "2026-12-07T14:05:26.306Z",
+  "users": {
+    "trexsatya": {
+      "login": "trexsatya",
+      "public": true,
+      "srts": 19386,
+      "playlists": 38,
+      "wordMaps": 5,
+      "languages": {
+        "spanish": {
+          "srts": 133,
+          "playlists": 0,
+          "wordMaps": 0
+        },
+        "swedish": {
+          "srts": 19253,
+          "playlists": 38,
+          "wordMaps": 5
+        }
+      }
+    },
+    "apexcoder11-source": {
+      "login": "apexcoder11-source",
+      "public": true,
+      "srts": 0,
+      "playlists": 0,
+      "wordMaps": 0,
+      "languages": {}
+    }
+  }
+}

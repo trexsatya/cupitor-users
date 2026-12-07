@@ -1,0 +1,42 @@
+name: Update user stats
+
+# Counts each listed user's SRTs, playlists and word maps, and records whether
+# their data repo is public, in stats.json. Runs daily, when users.json
+# changes, and on demand.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    branches: [main]
+    paths: [users.json, scripts/user-stats.mjs]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: user-stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/
+      - run: node scripts/user-stats.mjs users.json stats.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit stats.json when it changed
+        run: |
+          if git diff --quiet -- stats.json && git ls-files --error-unmatch stats.json >/dev/null 2>&1; then
+            echo "No change"; exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add stats.json
+          git commit -m 'Update user stats'
+          git push

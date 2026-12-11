@@ -1,4 +1,5 @@
 [
   { "login": "trexsatya", "name": "Satya", "repo": "trexsatya.github.io", "branch": "gh-pages" },
-  { "login": "apexcoder11-source", "name": "apexcoder11-source", "repo": "cupitor-data", "branch": "main" }
+  { "login": "apexcoder11-source", "name": "apexcoder11-source", "repo": "cupitor-data", "branch": "main" },
+  { "login": "apexcoder10-spec", "name": "apexcoder10-spec", "repo": "cupitor-data", "branch": "main" }
 ]

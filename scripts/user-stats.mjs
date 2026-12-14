@@ -8,8 +8,12 @@
 //   SRTs       entries in srts/index.json
 //   playlists  entries of "playlists" in recordings.json
 //   word maps  entries of "maps" in word-maps.json
+// Playlists and word maps hidden from other learners (see isHidden) are not
+// counted.
 //
-// Run: GITHUB_TOKEN=... node scripts/user-stats.mjs [users.json] [stats.json]
+// Users are those in users.json plus the owners in config.json.
+//
+// Run: GITHUB_TOKEN=... node scripts/user-stats.mjs [users.json] [stats.json] [config.json]
 
 import { readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
@@ -18,15 +22,39 @@ export function countSrts(json) {
   return Array.isArray(json) ? json.length : 0
 }
 
+// An item is hidden from other learners when it has shared: false, or when
+// it sits in a folder (or under a folder path) marked shared: false.
+// `folders` is the folder catalog { '<path>': { shared?, deleted? } }; a
+// deleted folder no longer hides anything. An unflagged item counts as shared.
+export function isHidden(item, folders) {
+  if (item?.shared === false) return true
+  const path = typeof item?.folder === 'string' ? item.folder : ''
+  if (!path || !folders || typeof folders !== 'object') return false
+  const parts = path.split('/').filter(Boolean)
+  for (let i = 1; i <= parts.length; i++) {
+    const folder = folders[parts.slice(0, i).join('/')]
+    if (folder && folder.shared === false && !folder.deleted) return true
+  }
+  return false
+}
+
 export function countPlaylists(json) {
-  if (Array.isArray(json?.playlists)) return json.playlists.length
-  // Older files are an object of playlists keyed by name.
-  if (json && typeof json === 'object' && !Array.isArray(json) && !json.format) return Object.keys(json).length
+  if (Array.isArray(json?.playlists)) {
+    return json.playlists.filter(entry => !isHidden(entry?.meta, json.folders)).length
+  }
+  // Older files are an object of playlists keyed by name; they have no
+  // folder catalog.
+  if (json && typeof json === 'object' && !Array.isArray(json) && !json.format) {
+    return Object.values(json).filter(entry => !isHidden(entry)).length
+  }
   return 0
 }
 
+// word-maps.json lists maps as { id, path, shared? } (the map itself is in a
+// part file); older files hold the maps inline. Either way each entry carries
+// its own shared flag, and there is no folder catalog for word maps.
 export function countWordMaps(json) {
-  return Array.isArray(json?.maps) ? json.maps.length : 0
+  return Array.isArray(json?.maps) ? json.maps.filter(map => !isHidden(map)).length : 0
 }
 
 const SAFE = /^[\w.-]+$/
@@ -57,6 +85,23 @@ export async function userStats(user, { api, raw }) {
     totals.wordMaps += wordMaps
   }
   return { login, public: true, ...totals, languages: byLanguage }
+}
+
+// Users from users.json plus the owners listed in config.json
+// ("owners": { "<language>": { login, name, repo, branch } }) that are not
+// already there. Logins are compared case-insensitively.
+export function withConfigOwners(users, config) {
+  const merged = Array.isArray(users) ? [...users] : []
+  const seen = new Set(merged.map(user => typeof user?.login === 'string' ? user.login.toLowerCase() : null))
+  const owners = config?.owners && typeof config.owners === 'object' ? Object.values(config.owners) : []
+  for (const owner of owners) {
+    if (!owner || typeof owner.login !== 'string') continue
+    const key = owner.login.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    merged.push(owner)
+  }
+  return merged
 }
 
 export async function buildStats(users, deps) {
@@ -94,9 +139,11 @@ function githubDeps(token) {
 }
 
 async function main() {
-  const [usersPath = 'users.json', statsPath = 'stats.json'] = process.argv.slice(2)
+  const [usersPath = 'users.json', statsPath = 'stats.json', configPath = 'config.json'] = process.argv.slice(2)
   const users = JSON.parse(await readFile(usersPath, 'utf8'))
-  const counted = await buildStats(Array.isArray(users) ? users : [], githubDeps(process.env.GITHUB_TOKEN))
+  let config = null
+  try { config = JSON.parse(await readFile(configPath, 'utf8')) } catch (_) {}
+  const counted = await buildStats(withConfigOwners(users, config), githubDeps(process.env.GITHUB_TOKEN))
   let previous = null
   try { previous = JSON.parse(await readFile(statsPath, 'utf8')) } catch (_) {}
   // Only a change of counts or visibility is written, so the daily run does

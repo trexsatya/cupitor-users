@@ -1,14 +1,14 @@
 name: Update user stats
 
 # Counts each listed user's SRTs, playlists and word maps, and records whether
-# their data repo is public, in stats.json. Runs daily, when users.json
-# changes, and on demand.
+# their data repo is public, in stats.json. Users are those in users.json and
+# the owners in config.json. Runs daily, when users.json or config.json changes, and on demand.
 on:
   schedule:
     - cron: '17 3 * * *'
   push:
     branches: [main]
-    paths: [users.json, scripts/user-stats.mjs]
+    paths: [users.json, config.json, scripts/user-stats.mjs]
   workflow_dispatch:
 
 permissions:

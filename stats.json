@@ -1,16 +1,16 @@
 {
   "format": "cupitor-user-stats-v1",
-  "updatedAt": "2026-12-17T09:54:21.498Z",
+  "updatedAt": "2026-12-18T09:39:08.471Z",
   "users": {
     "trexsatya": {
       "login": "trexsatya",
       "public": true,
-      "srts": 19397,
+      "srts": 19396,
       "playlists": 41,
       "wordMaps": 5,
       "languages": {
         "music": {
-          "srts": 1,
+          "srts": 0,
           "playlists": 1,
           "wordMaps": 0
         },

@@ -1,6 +1,6 @@
 {
   "format": "cupitor-user-stats-v1",
-  "updatedAt": "2026-12-19T09:16:03.115Z",
+  "updatedAt": "2026-12-20T09:28:53.772Z",
   "users": {
     "trexsatya": {
       "login": "trexsatya",
@@ -33,6 +33,10 @@
       "playlists": 0,
       "wordMaps": 0,
       "languages": {}
+    },
+    "apexcoder10-spec": {
+      "login": "apexcoder10-spec",
+      "public": false
     }
   }
 }
